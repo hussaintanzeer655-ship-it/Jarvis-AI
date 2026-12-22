@@ -27,8 +27,10 @@ label{display:block;margin:12px 0 5px;color:#8be9ff;font-weight:700}.panel input
 <div class="center"><h1>J.A.R.V.I.S</h1><div>Welcome, Hassan</div><div class="core"><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><div class="inner"></div></div><div id="wave">▂▅▇▅▂▅▇▅▂</div></div>
 <div class="panel"><div id="settings" style="display:block;border:2px solid #00d4ff;border-radius:16px;padding:12px;margin-top:12px;background:#002a44"><h3>Settings</h3>
 <label>Gemini API Key (brain)</label><input id="geminiKey" type="password" placeholder="Paste Gemini key">
+<label>Gemini Model</label><select id="geminiModel"><option value="gemini-2.0-flash">gemini-2.0-flash</option><option value="gemini-2.5-flash">gemini-2.5-flash</option><option value="gemini-1.5-flash">gemini-1.5-flash</option></select><button onclick="loadModels()">Load Models</button>
 <label>ElevenLabs API Key (voice)</label><input id="elevenKey" type="password" placeholder="sk_...">
 <label>Voice</label><select id="voiceSel"><option value="">First paste key, then Load My Voices</option></select>
+<label>ElevenLabs Model</label><select id="elevenModel"><option value="eleven_multilingual_v2">eleven_multilingual_v2</option><option value="eleven_turbo_v2_5">eleven_turbo_v2_5</option><option value="eleven_flash_v2_5">eleven_flash_v2_5</option></select>
 <button onclick="loadVoices()">Load My ElevenLabs Voices</button> <button onclick="testVoice()">Test Voice</button>
 <label>Cloud Browser Server URL</label><input id="cloudUrl" placeholder="https://your-server.onrender.com">
 <button onclick="saveSettings()">Save Settings</button><p>Keys saved only in this browser, never in GitHub.</p></div><h3>Conversation</h3><div class="chat" id="chat"></div>
@@ -38,22 +40,24 @@ label{display:block;margin:12px 0 5px;color:#8be9ff;font-weight:700}.panel input
 <script>
 const $=id=>document.getElementById(id);let audio=null,paused=false,resumeTimer=null,rec=null,wakeRec=null,wakeOn=false,callOn=false,lastText='';
 for(const k of['geminiKey','elevenKey','cloudUrl']){$(k).value=localStorage.getItem(k)||''}
+if(localStorage.getItem('geminiModel'))$('geminiModel').value=localStorage.getItem('geminiModel');if(localStorage.getItem('elevenModel'))$('elevenModel').value=localStorage.getItem('elevenModel');
 setInterval(()=>$('clock').textContent=new Date().toLocaleString(),1000);
 function add(t,me){const d=document.createElement('div');d.className='msg'+(me?' me':'');d.textContent=t;$('chat').appendChild(d);$('chat').scrollTop=1e9}
 add("Hi Hassan! I'm Jarvis. Say 'Jarvis hi, kaise ho?' or start a live call. Add Gemini + ElevenLabs keys in Settings.");
-function saveSettings(){for(const k of['geminiKey','elevenKey','cloudUrl'])localStorage.setItem(k,$(k).value.trim());localStorage.setItem('voiceId',$('voiceSel').value);add('Settings saved in this browser only.')}
+function saveSettings(){for(const k of['geminiKey','elevenKey','cloudUrl'])localStorage.setItem(k,$(k).value.trim());localStorage.setItem('voiceId',$('voiceSel').value);localStorage.setItem('geminiModel',$('geminiModel').value);localStorage.setItem('elevenModel',$('elevenModel').value);add('Settings saved in this browser only.')}
 function toggleSettings(){$('settings').style.display=$('settings').style.display=='none'?'block':'none';$('settings').scrollIntoView()}
 function clearChat(){$('chat').innerHTML=''}
+async function loadModels(){const k=$('geminiKey').value.trim();if(!k)return add('Paste Gemini key first, phir Load Models.');try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?key='+encodeURIComponent(k));const j=await r.json();if(!r.ok)throw new Error(JSON.stringify(j).slice(0,300));const ms=j.models.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent'));$('geminiModel').innerHTML=ms.map(m=>{const n=m.name.replace('models/','');return `<option value="${n}">${n}</option>`}).join('');add(ms.length+' models loaded. Choose model, Save Settings.')}catch(e){add('Model load error: '+e.message)}}
 async function loadVoices(){const k=$('elevenKey').value.trim();if(!k)return add('Paste ElevenLabs key first.');try{const r=await fetch('https://api.elevenlabs.io/v1/voices',{headers:{'xi-api-key':k}});const j=await r.json();if(!r.ok)throw new Error(j.detail?.message||JSON.stringify(j));$('voiceSel').innerHTML=j.voices.map(v=>`<option value="${v.voice_id}">${v.name}</option>`).join('');add('Voices loaded. Choose one, Save Settings, Test Voice.')}catch(e){add('ElevenLabs error: '+e.message)}}
 async function speak(t){lastText=t;document.body.classList.add('speaking');$('status').textContent='Speaking';
  const k=$('elevenKey').value.trim(),v=$('voiceSel').value||localStorage.getItem('voiceId');
- if(k&&v){try{const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+v,{method:'POST',headers:{'xi-api-key':k,'Content-Type':'application/json'},body:JSON.stringify({text:t,model_id:'eleven_multilingual_v2'})});if(!r.ok)throw new Error(await r.text());audio=new Audio(URL.createObjectURL(await r.blob()));audio.onended=doneSpeak;await audio.play();return}catch(e){add('Voice error: '+e.message)}}
+ if(k&&v){try{const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+v,{method:'POST',headers:{'xi-api-key':k,'Content-Type':'application/json'},body:JSON.stringify({text:t,model_id:$('elevenModel').value})});if(!r.ok)throw new Error(await r.text());audio=new Audio(URL.createObjectURL(await r.blob()));audio.onended=doneSpeak;await audio.play();return}catch(e){add('Voice error: '+e.message)}}
  const u=new SpeechSynthesisUtterance(t);u.lang=/[\u0900-\u097F]/.test(t)?'hi-IN':'en-US';u.onend=doneSpeak;speechSynthesis.speak(u)}
 function doneSpeak(){document.body.classList.remove('speaking');$('status').textContent='Ready';if(callOn)listenOnce()}
 function pauseSpeak(){if(audio&&!audio.paused){audio.pause();paused=true}if(speechSynthesis.speaking){speechSynthesis.pause();paused=true}document.body.classList.remove('speaking')}
 function resumeSpeak(){if(paused){paused=false;if(audio)audio.play();speechSynthesis.resume();document.body.classList.add('speaking')}}
 function testVoice(){saveSettings();speak('Hello Hassan, I am Jarvis. Main theek hoon, aap kaise ho?')}
-async function brain(q){const k=$('geminiKey').value.trim();if(!k)return null;try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'You are Jarvis, warm robotic AI for Hassan. Reply short in same language English/Hindi/Urdu. User: '+q}]}]})});const j=await r.json();return j.candidates?.[0]?.content?.parts?.[0]?.text||('Gemini error: '+JSON.stringify(j).slice(0,300))}catch(e){return 'Gemini error: '+e.message}}
+async function brain(q){const k=$('geminiKey').value.trim();if(!k)return null;try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+$('geminiModel').value+':generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'You are Jarvis, warm robotic AI for Hassan. Reply short in same language English/Hindi/Urdu. User: '+q}]}]})});const j=await r.json();return j.candidates?.[0]?.content?.parts?.[0]?.text||('Gemini error: '+JSON.stringify(j).slice(0,300))}catch(e){return 'Gemini error: '+e.message}}
 async function handle(q){add(q,true);const s=q.toLowerCase();
  if(s.includes('open youtube'))return openSite('youtube.com'),reply('Opening YouTube.');
  if(s.startsWith('open '))return openSite(s.slice(5).trim()),reply('Opening '+s.slice(5));

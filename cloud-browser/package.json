@@ -1,0 +1,1 @@
+{"name":"jarvis-cloud-browser","private":true,"scripts":{"start":"node server.js","postinstall":"npx playwright install chromium"},"dependencies":{"playwright":"^1.49.0"}}

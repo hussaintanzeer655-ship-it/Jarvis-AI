@@ -1,123 +1,83 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jarvis AI — Hassan</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>J.A.R.V.I.S — Hassan</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial;background:radial-gradient(1000px 600px at 20% 0,#1e3a8a55,transparent),#070b16;color:#eef2ff;height:100vh;display:flex}
-.side{width:72px;background:#0d1326cc;border-right:1px solid #ffffff18;display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:24px;font-size:21px;backdrop-filter:blur(14px)}
-.main{flex:1;display:flex;flex-direction:column;min-width:0}
-.top{display:flex;justify-content:space-between;padding:16px 20px;align-items:center}
-.pill{background:#ffffff12;color:#fff;border:1px solid #ffffff22;border-radius:99px;padding:10px 17px;font-weight:700;cursor:pointer}
-.pill:hover{background:#2563eb}
-.chat{flex:1;overflow:auto;padding:20px;max-width:920px;width:100%;margin:auto}
-.msg{background:#ffffff10;border:1px solid #ffffff16;border-radius:24px;padding:16px 18px;margin:12px 0;line-height:1.65;max-width:84%;backdrop-filter:blur(10px)}
-.me{background:linear-gradient(135deg,#2563eb,#7c3aed);margin-left:auto}
-.inputbar{max-width:920px;width:calc(100% - 32px);margin:0 auto 20px;background:#ffffff10;border:1px solid #ffffff22;border-radius:30px;padding:10px;display:flex;gap:8px;backdrop-filter:blur(16px)}
-input{flex:1;border:0;outline:0;font-size:17px;padding:10px;background:transparent;color:#fff}
-button{border:0;border-radius:99px;padding:11px 17px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff}
-button.light{background:#ffffff16;color:#fff}
-.panel{width:340px;background:#0d1326d9;border-left:1px solid #ffffff18;padding:24px;overflow:auto;backdrop-filter:blur(16px)}
-.cat{width:190px;height:190px;margin:8px auto;position:relative;animation:float 3s ease-in-out infinite;transform-style:preserve-3d;filter:drop-shadow(0 30px 28px #000a)} .panel,.call{perspective:900px} .face{transform:translateZ(38px)} .ear{transform:translateZ(12px)}
-@keyframes float{50%{transform:translateY(-8px)}}
-.ear{position:absolute;top:8px;width:52px;height:62px;background:#f59e0b;clip-path:polygon(50% 0,100% 100%,0 100%)}
-.ear.l{left:22px;transform:rotate(-18deg)}.ear.r{right:22px;transform:rotate(18deg)}
-.face{position:absolute;inset:28px 8px 4px;background:radial-gradient(circle at 35% 30%,#fde68a,#f59e0b 65%,#d97706);border-radius:50%;box-shadow:0 24px 60px #0008,inset 0 -18px 30px #0003}
-.eye{position:absolute;top:58px;width:22px;height:28px;background:#111827;border-radius:50%;animation:blink 4s infinite}
-.eye.l{left:42px}.eye.r{right:42px}
-@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
-.nose{position:absolute;top:92px;left:50%;transform:translateX(-50%);color:#be123c;font-size:20px}
-.mouth{position:absolute;top:112px;left:50%;transform:translateX(-50%);width:34px;height:14px;border-bottom:4px solid #7c2d12;border-radius:50%}
-.speaking .mouth{animation:talk .22s infinite alternate;background:#7c2d12;height:20px}
-@keyframes talk{from{transform:translateX(-50%) scaleY(.4)}to{transform:translateX(-50%) scaleY(1.25)}}
-.listening .eye{box-shadow:0 0 0 7px #22c55e55}
-.center{text-align:center}.green{color:#34d399;font-weight:800}
-.panel input{width:100%;border:1px solid #ffffff2a;border-radius:13px;padding:12px;margin:6px 0 12px;background:#ffffff0d;color:#fff}
-.small{color:#aeb8d6;font-size:14px;line-height:1.55}
-.call{display:none;position:fixed;inset:0;background:radial-gradient(800px 500px at 50% 20%,#2563eb66,transparent),#05070fee;z-index:9;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:22px}
-.call .cat{width:260px;height:260px}
-.ring{width:300px;height:300px;border:2px solid #38bdf866;border-radius:50%;display:flex;align-items:center;justify-content:center;animation:pulse 1.7s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 28px #38bdf81a}}
-@media(max-width:900px){.panel,.side{display:none}}
+*{box-sizing:border-box}body{margin:0;background:#010409;color:#dff6ff;font-family:Inter,system-ui,Arial;overflow:hidden}
+body:before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,#00d4ff08 0 1px,transparent 1px 4px),radial-gradient(900px 600px at 50% 35%,#003b5c66,transparent);pointer-events:none}
+.top{display:flex;gap:8px;flex-wrap:wrap;padding:14px;align-items:center;position:relative;z-index:2}
+button{background:#001a2b;color:#8be9ff;border:1px solid #00d4ff88;border-radius:99px;padding:10px 16px;font-weight:800;cursor:pointer}button:hover,button.on{background:#00a8d8;color:#fff;box-shadow:0 0 22px #00d4ff}
+.layout{display:grid;grid-template-columns:230px 1fr 230px;gap:14px;padding:0 14px;height:calc(100vh - 150px)}
+.panel{border:1px solid #00d4ff55;background:#00101ecc;border-radius:18px;padding:14px;overflow:auto;backdrop-filter:blur(8px)}
+.center{text-align:center;position:relative}
+h1{letter-spacing:8px;margin:4px;color:#bffcff;text-shadow:0 0 24px #00d4ff}
+.core{width:min(46vh,420px);height:min(46vh,420px);margin:10px auto;position:relative}
+.ring{position:absolute;inset:0;border-radius:50%;border:3px dashed #00d4ff;animation:spin 18s linear infinite;box-shadow:0 0 35px #00d4ff66,inset 0 0 35px #00d4ff44}
+.r2{inset:9%;border-style:solid;border-color:#00d4ff88;animation:spinr 11s linear infinite}.r3{inset:20%;border-width:8px;border-color:#00e5ff33 #00e5ff #00e5ff33 #00e5ff;animation:spin 7s linear infinite}
+.inner{position:absolute;inset:34%;border-radius:50%;background:radial-gradient(circle,#fff,#7df3ff 35%,#0099ff 65%,transparent 72%);box-shadow:0 0 70px #00d4ff;animation:pulse 2.2s ease-in-out infinite}
+body.speaking .inner{animation:pulse .55s ease-in-out infinite}body.listening .inner{box-shadow:0 0 100px #00ffcc}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes spinr{to{transform:rotate(-360deg)}}@keyframes pulse{50%{transform:scale(1.12)}}
+.chat{height:calc(100vh - 210px);overflow:auto}.msg{background:#002033aa;border:1px solid #00d4ff44;border-radius:16px;padding:12px;margin:10px 0;line-height:1.6}.me{background:#005a80;margin-left:24px}
+.bar{display:flex;gap:8px;padding:14px;max-width:1000px;margin:auto}input,select{flex:1;background:#001a2b;color:#fff;border:1px solid #00d4ff66;border-radius:99px;padding:13px 16px;outline:0}
+label{display:block;margin:12px 0 5px;color:#8be9ff;font-weight:700}.panel input,.panel select{width:100%;border-radius:12px}
+#browserPanel{position:fixed;inset:70px 18px 18px;background:#010b14f2;border:1px solid #00d4ff;border-radius:20px;z-index:5;display:none;flex-direction:column;overflow:hidden}
+#browserPanel.open{display:flex}.bbar{display:flex;gap:8px;padding:10px}#shot{flex:1;overflow:auto;text-align:center}#shot img{max-width:100%}iframe{width:100%;height:100%;border:0;background:#fff}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{display:none}.core{width:300px;height:300px}}
 </style></head><body>
-<div class="side"><div>💬</div><div>🔎</div><div>📄</div><div>💡</div><div>✅</div><div>🎮</div><div style="margin-top:auto">⚙️</div></div>
-<div class="main">
-<div class="top"><button class="pill" onclick="newChat()">☰ Chats</button><b>Jarvis AI</b><div><button class="pill" onclick="startCall()">📞 Live Call</button> <button class="pill" onclick="togglePanel()">Settings</button></div></div>
-<div id="chat" class="chat"></div>
-<div class="inputbar"><button class="light" onclick="quick()">＋</button><input id="box" placeholder="Message Jarvis… open YouTube, scroll, call me" onkeydown="if(event.key==='Enter')send()"><button class="light" onclick="listen()">🎤</button><button onclick="send()">Send</button></div>
-</div>
-<aside class="panel" id="panel">
-<div id="catMain"></div><h2 class="center">Jarvis</h2><p class="center green">● Online — Cat Face Jarvis</p>
-<button style="width:100%" onclick="startCall()">📞 Start Live Call</button>
-<h3>ElevenLabs Human Voice</h3><p class="small">Paste your key here only. Saved in your browser, never in GitHub code.</p>
-<label class="small">API Key</label><input id="elkey" type="password" placeholder="sk_...">
-<label class="small">Voice ID</label><input id="elvoice">
-<button onclick="saveKeys()" style="width:100%">Save Voice</button>
-<button class="light" onclick="loadVoices()" style="width:100%;margin-top:8px">Load My ElevenLabs Voices</button>
-<select id="voicelist" style="width:100%;padding:12px;border-radius:13px;margin-top:8px;background:#111827;color:#fff" onchange="pickVoice()"><option>First paste API key, then Load My Voices</option></select>
-<p class="small" id="voiceMsg"></p>
-<button class="light" onclick="speak('Hello Hassan, I am Jarvis. I am ready.')" style="width:100%;margin-top:8px">Test Voice</button>
-<h3>Jarvis Can</h3><p class="small">🐱 Cat face on your screen, blinks & talks<br>📞 Live voice call<br>🎤 Listen to you<br>🌐 Open/search YouTube, Google, PlayCanvas, Claude, GitHub<br>🧩 With extension: scroll, click, close/reload tabs</p>
-</aside>
-<div class="call" id="call"><div class="ring"><div id="catCall"></div></div><h1>Jarvis</h1><p id="callstatus">Live call — listening…</p><div><button onclick="listen(true)">🎤 Talk</button> <button style="background:#dc2626" onclick="endCall()">End Call</button></div></div>
+<div class="top"><button class="on" onclick="liveCall()">📞 Live Call</button><button onclick="toggleSettings()">Settings</button><button onclick="openSite('youtube.com')">YouTube</button><button onclick="openSite('google.com')">Google</button><button onclick="openSite('playcanvas.com')">PlayCanvas</button><button onclick="openSite('claude.ai')">Claude</button><button onclick="openSite('github.com')">GitHub</button><button id="wakeBtn" onclick="toggleWake()">Wake word: off</button><button onclick="toggleBrowser()">🌐 Browser</button><button onclick="installApp()">Install app</button><button onclick="clearChat()">Clear chat</button></div>
+<div class="layout">
+<div class="panel side"><h3>SYSTEM</h3><p id="clock"></p><p>Status: <b id="status">Ready</b></p><p>Core: Online</p><p>Voice: ElevenLabs / Browser</p><p>Brain: Gemini</p><p>Browser: Cloud server + panel</p><hr><p>Say: “Jarvis hi, kaise ho?”</p><p>“Open YouTube” • “Search cats” • “Scroll down”</p></div>
+<div class="center"><h1>J.A.R.V.I.S</h1><div>Welcome, Hassan</div><div class="core"><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><div class="inner"></div></div><div id="wave">▂▅▇▅▂▅▇▅▂</div></div>
+<div class="panel"><h3>Conversation</h3><div class="chat" id="chat"></div>
+<div id="settings" style="display:none"><h3>Settings</h3>
+<label>Gemini API Key (brain)</label><input id="geminiKey" type="password" placeholder="Paste Gemini key">
+<label>ElevenLabs API Key (voice)</label><input id="elevenKey" type="password" placeholder="sk_...">
+<label>Voice</label><select id="voiceSel"><option value="">First paste key, then Load My Voices</option></select>
+<button onclick="loadVoices()">Load My ElevenLabs Voices</button> <button onclick="testVoice()">Test Voice</button>
+<label>Cloud Browser Server URL</label><input id="cloudUrl" placeholder="https://your-server.onrender.com">
+<button onclick="saveSettings()">Save Settings</button><p>Keys saved only in this browser, never in GitHub.</p></div></div></div>
+<div class="bar"><button onclick="listenOnce()">🎤 Speak</button><input id="inp" placeholder="Command me in English, हिन्दी or اردو" onkeydown="if(event.key=='Enter')send()"><button onclick="send()">Send</button></div>
+<div id="browserPanel"><div class="bbar"><button onclick="bBack()">←</button><button onclick="bReload()">↻</button><input id="bUrl" placeholder="Search or type website"><button onclick="bGo()">Go</button><button onclick="toggleBrowser()">✕ Close</button></div><div id="shot"><p>Jarvis Browser — set Cloud Browser Server in Settings for real cloud Chromium. Without server, sites open in panel/new tab.</p></div></div>
 <script>
-const catHTML='<div class="cat"><div class="ear l"></div><div class="ear r"></div><div class="face"><div class="eye l"></div><div class="eye r"></div><div class="nose">▼</div><div class="mouth"></div></div></div>';
-document.getElementById('catMain').innerHTML=catHTML;document.getElementById('catCall').innerHTML=catHTML;
-const chat=document.getElementById('chat');let currentAudio=null,inCall=false,recog=null,speakingNow=false,pausedSpeech=false,resumeTimer=null;function pauseSpeaking(){if(currentAudio&&!currentAudio.paused){currentAudio.pause();pausedSpeech=true}if(speechSynthesis.speaking){speechSynthesis.pause();pausedSpeech=true}speakingNow=false;setState('listening')}function resumeSpeaking(){if(!pausedSpeech)return;pausedSpeech=false;speakingNow=true;setState('speaking');if(currentAudio)currentAudio.play().catch(()=>{});if(speechSynthesis.paused)speechSynthesis.resume()}function stopSpeaking(){speechSynthesis.cancel();if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;currentAudio=null}speakingNow=false;setState('listening')}
-document.getElementById('elkey').value=localStorage.getItem('jarvis_el_key')||'';
-document.getElementById('elvoice').value=localStorage.getItem('jarvis_el_voice')||'21m00Tcm4TlvDq8ikWAM';
-function setState(s){document.body.className=s||''}
-function add(t,me){const d=document.createElement('div');d.className='msg'+(me?' me':'');d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
-function newChat(){chat.innerHTML='';greet()}
-function togglePanel(){const p=document.getElementById('panel');p.style.display=p.style.display==='none'?'block':'none'}
-function quick(){document.getElementById('box').value='Open YouTube and search funny cats';send()}
-function greet(){add('Assalamu Alaikum Hassan, I am Jarvis — your cat-face AI. Press Live Call, talk to me, add ElevenLabs key for human voice, tell me to open or search websites.')}
-greet();
-function saveKeys(){localStorage.setItem('jarvis_el_key',document.getElementById('elkey').value.trim());localStorage.setItem('jarvis_el_voice',document.getElementById('elvoice').value.trim()||'21m00Tcm4TlvDq8ikWAM');add('Saved in your browser only. Press Test Voice.')}
-async function speak(text){if(!pausedSpeech)stopSpeaking();speakingNow=true;setState('speaking');
- const key=localStorage.getItem('jarvis_el_key'),voice=localStorage.getItem('jarvis_el_voice')||'21m00Tcm4TlvDq8ikWAM';
- if(key){try{const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+voice,{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json'},body:JSON.stringify({text,model_id:'eleven_multilingual_v2',voice_settings:{stability:.45,similarity_boost:.8}})});if(!r.ok){const t=await r.text();throw new Error(r.status+' '+t.slice(0,180))}const a=new Audio(URL.createObjectURL(await r.blob()));currentAudio=a;a.onended=()=>{speakingNow=false;if(pausedSpeech){setTimeout(resumeSpeaking,700)}else{setState(inCall?'listening':'');if(inCall)listen(true)}};await a.play();return}catch(e){add('ElevenLabs failed: '+e.message+' — check: 1) API key correct 2) Voice ID from YOUR voices 3) Text-to-Speech permission ON for key 4) credits left. Browser voice used.')}}
- const u=new SpeechSynthesisUtterance(text);u.rate=.94;u.onend=()=>{speakingNow=false;if(pausedSpeech){setTimeout(resumeSpeaking,700)}else{setState(inCall?'listening':'');if(inCall)listen(true)}};speechSynthesis.cancel();speechSynthesis.speak(u);
-}
-async function loadVoices(){
- const key=document.getElementById('elkey').value.trim();const msg=document.getElementById('voiceMsg');
- if(!key){msg.textContent='Paste API key first.';return}
- msg.textContent='Loading your voices…';
- try{const r=await fetch('https://api.elevenlabs.io/v1/voices',{headers:{'xi-api-key':key}});
-  if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,180));
-  const data=await r.json();const sel=document.getElementById('voicelist');sel.innerHTML='';
-  (data.voices||[]).forEach(v=>{const o=document.createElement('option');o.value=v.voice_id;o.textContent=v.name+' — '+v.voice_id;sel.appendChild(o)});
-  if(sel.options.length){document.getElementById('elvoice').value=sel.value;saveKeys();msg.textContent='Voice chosen: '+sel.options[sel.selectedIndex].textContent+'. Now press Test Voice.'}
-  else msg.textContent='No voices in account. Add a voice in ElevenLabs Voices page first.';
- }catch(e){msg.textContent='Load failed: '+e.message}
-}
-function pickVoice(){document.getElementById('elvoice').value=document.getElementById('voicelist').value;saveKeys()}
-document.addEventListener('mousemove',e=>{document.querySelectorAll('.cat').forEach(c=>{const x=(e.clientX/innerWidth-.5)*24,y=(e.clientY/innerHeight-.5)*-18;c.style.transform=`rotateY(${x}deg) rotateX(${y}deg)`})});
-function brain(raw){const q=raw.toLowerCase();const open=(u,l)=>{window.open(u,'_blank');return 'Opening '+l+' now.'};
- if(q.includes('youtube'))return open('https://www.youtube.com/results?search_query='+encodeURIComponent(q.replace(/.*youtube( and search| search)?/,'').trim()||'funny cats'),'YouTube');
- if(q.includes('playcanvas')||q.includes('playcanva'))return open('https://playcanvas.com/editor','PlayCanvas');
- if(q.includes('claude'))return open('https://claude.ai','Claude AI');
- if(q.includes('github'))return open('https://github.com','GitHub');
- if(q.includes('google')||q.startsWith('search'))return open('https://www.google.com/search?q='+encodeURIComponent(q.replace(/open google|search google for|search/g,'').trim()),'Google');
- if(q.startsWith('open ')){const s=q.replace('open ','').trim().replace(/\s+/g,'');return open('https://'+s+(s.includes('.')?'':'.com'),s)}
- if(q.includes('time'))return 'It is '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+', Hassan.';
- if(q.includes('joke'))return 'Why did the cat sit on the computer? To keep an eye on the mouse!';
- if(q.includes('hello')||q.includes('hi')||q.includes('salam'))return 'Wa Alaikum Assalam Hassan! Jarvis here, cat face ready. What shall we do?';
- if(q.includes('who are you'))return 'I am Jarvis, your personal AI made for you, Hassan.';
- return 'I understand: '+raw+'. I can live call, listen, open/search websites, and help with games, videos and websites.';
-}
-async function send(v){const box=document.getElementById('box');const t=(v||box.value).trim();if(!t)return;box.value='';add(t,true);const r=brain(t);add(r);await speak(r)}
-function listen(callMode){
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add('Mic needs Chrome. Allow microphone.');return}
- if(recog){try{recog.stop()}catch(e){}}
- setState('listening');const r=new SR();recog=r;r.lang='hi-IN';r.interimResults=true;r.continuous=false;
- r.onresult=e=>{const t=e.results[0][0].transcript;
-   if(speakingNow)pauseSpeaking(); // BARGE-IN pause, wahi se resume hoga
-   clearTimeout(resumeTimer);resumeTimer=setTimeout(()=>{if(inCall&&pausedSpeech)resumeSpeaking()},3500);
-   if(e.results[0].isFinal){setState('');send(t)}};
- r.onerror=()=>{if(inCall&&!speakingNow)setTimeout(()=>listen(true),600)};
- r.onend=()=>{if(inCall&&!speakingNow)setTimeout(()=>listen(true),400)};
- try{r.start()}catch(e){}
- if(callMode)document.getElementById('callstatus').textContent='Live call — bolo, main sun raha hoon. Beech mein bologe to main ruk jaunga.';
-}
-function startCall(){inCall=true;document.getElementById('call').style.display='flex';listen(true);speak('Hello Hassan, Jarvis live call. Bolo, main sun raha hoon.')}
-function endCall(){inCall=false;document.getElementById('call').style.display='none';stopSpeaking();if(recog)try{recog.stop()}catch(e){}setState('')}
+const $=id=>document.getElementById(id);let audio=null,paused=false,resumeTimer=null,rec=null,wakeRec=null,wakeOn=false,callOn=false,lastText='';
+for(const k of['geminiKey','elevenKey','cloudUrl']){$(k).value=localStorage.getItem(k)||''}
+setInterval(()=>$('clock').textContent=new Date().toLocaleString(),1000);
+function add(t,me){const d=document.createElement('div');d.className='msg'+(me?' me':'');d.textContent=t;$('chat').appendChild(d);$('chat').scrollTop=1e9}
+add("Hi Hassan! I'm Jarvis. Say 'Jarvis hi, kaise ho?' or start a live call. Add Gemini + ElevenLabs keys in Settings.");
+function saveSettings(){for(const k of['geminiKey','elevenKey','cloudUrl'])localStorage.setItem(k,$(k).value.trim());localStorage.setItem('voiceId',$('voiceSel').value);add('Settings saved in this browser only.')}
+function toggleSettings(){$('settings').style.display=$('settings').style.display=='none'?'block':'none'}
+function clearChat(){$('chat').innerHTML=''}
+async function loadVoices(){const k=$('elevenKey').value.trim();if(!k)return add('Paste ElevenLabs key first.');try{const r=await fetch('https://api.elevenlabs.io/v1/voices',{headers:{'xi-api-key':k}});const j=await r.json();if(!r.ok)throw new Error(j.detail?.message||JSON.stringify(j));$('voiceSel').innerHTML=j.voices.map(v=>`<option value="${v.voice_id}">${v.name}</option>`).join('');add('Voices loaded. Choose one, Save Settings, Test Voice.')}catch(e){add('ElevenLabs error: '+e.message)}}
+async function speak(t){lastText=t;document.body.classList.add('speaking');$('status').textContent='Speaking';
+ const k=$('elevenKey').value.trim(),v=$('voiceSel').value||localStorage.getItem('voiceId');
+ if(k&&v){try{const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+v,{method:'POST',headers:{'xi-api-key':k,'Content-Type':'application/json'},body:JSON.stringify({text:t,model_id:'eleven_multilingual_v2'})});if(!r.ok)throw new Error(await r.text());audio=new Audio(URL.createObjectURL(await r.blob()));audio.onended=doneSpeak;await audio.play();return}catch(e){add('Voice error: '+e.message)}}
+ const u=new SpeechSynthesisUtterance(t);u.lang=/[\u0900-\u097F]/.test(t)?'hi-IN':'en-US';u.onend=doneSpeak;speechSynthesis.speak(u)}
+function doneSpeak(){document.body.classList.remove('speaking');$('status').textContent='Ready';if(callOn)listenOnce()}
+function pauseSpeak(){if(audio&&!audio.paused){audio.pause();paused=true}if(speechSynthesis.speaking){speechSynthesis.pause();paused=true}document.body.classList.remove('speaking')}
+function resumeSpeak(){if(paused){paused=false;if(audio)audio.play();speechSynthesis.resume();document.body.classList.add('speaking')}}
+function testVoice(){saveSettings();speak('Hello Hassan, I am Jarvis. Main theek hoon, aap kaise ho?')}
+async function brain(q){const k=$('geminiKey').value.trim();if(!k)return null;try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'You are Jarvis, warm robotic AI for Hassan. Reply short in same language English/Hindi/Urdu. User: '+q}]}]})});const j=await r.json();return j.candidates?.[0]?.content?.parts?.[0]?.text||('Gemini error: '+JSON.stringify(j).slice(0,300))}catch(e){return 'Gemini error: '+e.message}}
+async function handle(q){add(q,true);const s=q.toLowerCase();
+ if(s.includes('open youtube'))return openSite('youtube.com'),reply('Opening YouTube.');
+ if(s.startsWith('open '))return openSite(s.slice(5).trim()),reply('Opening '+s.slice(5));
+ if(s.startsWith('search '))return bSearch(s.slice(7)),reply('Searching '+s.slice(7));
+ if(s.includes('scroll'))return cloud('/scroll',{dy:600}),reply('Scrolling.');
+ if(s.includes('kaise ho')||s.includes('how are you'))return reply('Main bilkul theek hoon Hassan. Aap kaise ho? Kya kaam karna hai aaj?');
+ if(s.includes('time'))return reply('Time is '+new Date().toLocaleTimeString());
+ const a=await brain(q);reply(a||'Samajh gaya Hassan. Gemini key Settings me dalo to main smart jawab dunga. Abhi open/search/call commands chalenge.')}
+function reply(t){add(t);speak(t)}
+function send(){const q=$('inp').value.trim();if(q){$('inp').value='';handle(q)}}
+function listenOnce(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return add('Mic needs Chrome.');rec=new SR();rec.lang='hi-IN';rec.interimResults=true;document.body.classList.add('listening');
+ rec.onresult=e=>{pauseSpeak();clearTimeout(resumeTimer);const t=[...e.results].map(r=>r[0].transcript).join('');if(e.results[e.results.length-1].isFinal){document.body.classList.remove('listening');handle(t)}else resumeTimer=setTimeout(resumeSpeak,3500)};
+ rec.onend=()=>document.body.classList.remove('listening');rec.start()}
+function liveCall(){callOn=true;add('Live call started. Bolo, main sun raha hoon. Beech me bologe to main ruk jaunga, phir wahi se continue karunga.');speak('Hello Hassan, main Jarvis hoon. Kaise ho?')}
+function toggleWake(){wakeOn=!wakeOn;$('wakeBtn').textContent='Wake word: '+(wakeOn?'on':'off');if(!wakeOn){wakeRec&&wakeRec.stop();return}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return add('Wake word needs Chrome mic.');wakeRec=new SR();wakeRec.lang='hi-IN';wakeRec.continuous=true;wakeRec.interimResults=true;
+ wakeRec.onresult=e=>{const t=[...e.results].map(r=>r[0].transcript).join(' ').toLowerCase();if(t.includes('jarvis')){liveCall()}};wakeRec.onend=()=>{if(wakeOn)try{wakeRec.start()}catch(e){}};wakeRec.start();add('Wake word on. Jarvis open rakho, bolo: Jarvis hi, kaise ho?')}
+function toggleBrowser(){$('browserPanel').classList.toggle('open')}
+function openSite(u){toggleBrowser();$('browserPanel').classList.add('open');$('bUrl').value=u;bGo()}
+function bSearch(q){$('browserPanel').classList.add('open');$('bUrl').value=q;cloud('/search',{query:q})}
+async function cloud(path,data){const base=$('cloudUrl').value.trim().replace(/\/$/,'');if(!base){$('shot').innerHTML='<iframe src="https://www.google.com/search?igu=1&q='+encodeURIComponent(data.query||data.url||'')+'"></iframe><p>Real cloud browser ke liye Settings me Cloud Browser Server URL dalo.</p>';return}
+ try{const r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json();$('shot').innerHTML='<p>'+(j.title||'')+' — '+(j.url||'')+'</p><img src="'+j.screenshot+'">';$('shot').querySelector('img').onclick=e=>{const r=e.target.getBoundingClientRect();cloud('/click',{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height})}}catch(e){add('Cloud browser error: '+e.message)}}
+function bGo(){let u=$('bUrl').value.trim();if(!u.includes('.'))return bSearch(u);cloud('/goto',{url:u});if(!$('cloudUrl').value.trim())window.open(u.startsWith('http')?u:'https://'+u,'_blank')}
+function bBack(){cloud('/back',{})}function bReload(){cloud('/reload',{})}
+let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+function installApp(){if(deferred)deferred.prompt();else add('Chrome menu ⋮ > Install app / Add to Home screen. Phir Chromebook Settings me restore apps on startup: Always.')}
 </script></body></html>

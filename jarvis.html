@@ -61,7 +61,7 @@ button.light{background:#ffffff16;color:#fff}
 <script>
 const catHTML='<div class="cat"><div class="ear l"></div><div class="ear r"></div><div class="face"><div class="eye l"></div><div class="eye r"></div><div class="nose">▼</div><div class="mouth"></div></div></div>';
 document.getElementById('catMain').innerHTML=catHTML;document.getElementById('catCall').innerHTML=catHTML;
-const chat=document.getElementById('chat');let currentAudio=null,inCall=false,recog=null,speakingNow=false;function stopSpeaking(){speechSynthesis.cancel();if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;currentAudio=null}speakingNow=false;setState('listening')}
+const chat=document.getElementById('chat');let currentAudio=null,inCall=false,recog=null,speakingNow=false,pausedSpeech=false,resumeTimer=null;function pauseSpeaking(){if(currentAudio&&!currentAudio.paused){currentAudio.pause();pausedSpeech=true}if(speechSynthesis.speaking){speechSynthesis.pause();pausedSpeech=true}speakingNow=false;setState('listening')}function resumeSpeaking(){if(!pausedSpeech)return;pausedSpeech=false;speakingNow=true;setState('speaking');if(currentAudio)currentAudio.play().catch(()=>{});if(speechSynthesis.paused)speechSynthesis.resume()}function stopSpeaking(){speechSynthesis.cancel();if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;currentAudio=null}speakingNow=false;setState('listening')}
 document.getElementById('elkey').value=localStorage.getItem('jarvis_el_key')||'';
 document.getElementById('elvoice').value=localStorage.getItem('jarvis_el_voice')||'21m00Tcm4TlvDq8ikWAM';
 function setState(s){document.body.className=s||''}
@@ -72,10 +72,10 @@ function quick(){document.getElementById('box').value='Open YouTube and search f
 function greet(){add('Assalamu Alaikum Hassan, I am Jarvis — your cat-face AI. Press Live Call, talk to me, add ElevenLabs key for human voice, tell me to open or search websites.')}
 greet();
 function saveKeys(){localStorage.setItem('jarvis_el_key',document.getElementById('elkey').value.trim());localStorage.setItem('jarvis_el_voice',document.getElementById('elvoice').value.trim()||'21m00Tcm4TlvDq8ikWAM');add('Saved in your browser only. Press Test Voice.')}
-async function speak(text){stopSpeaking();speakingNow=true;setState('speaking');
+async function speak(text){if(!pausedSpeech)stopSpeaking();speakingNow=true;setState('speaking');
  const key=localStorage.getItem('jarvis_el_key'),voice=localStorage.getItem('jarvis_el_voice')||'21m00Tcm4TlvDq8ikWAM';
- if(key){try{const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+voice,{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json'},body:JSON.stringify({text,model_id:'eleven_multilingual_v2',voice_settings:{stability:.45,similarity_boost:.8}})});if(!r.ok){const t=await r.text();throw new Error(r.status+' '+t.slice(0,180))}const a=new Audio(URL.createObjectURL(await r.blob()));currentAudio=a;a.onended=()=>{speakingNow=false;setState(inCall?'listening':'');if(inCall)listen(true)};await a.play();return}catch(e){add('ElevenLabs failed: '+e.message+' — check: 1) API key correct 2) Voice ID from YOUR voices 3) Text-to-Speech permission ON for key 4) credits left. Browser voice used.')}}
- const u=new SpeechSynthesisUtterance(text);u.rate=.94;u.onend=()=>{speakingNow=false;setState(inCall?'listening':'');if(inCall)listen(true)};speechSynthesis.cancel();speechSynthesis.speak(u);
+ if(key){try{const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+voice,{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json'},body:JSON.stringify({text,model_id:'eleven_multilingual_v2',voice_settings:{stability:.45,similarity_boost:.8}})});if(!r.ok){const t=await r.text();throw new Error(r.status+' '+t.slice(0,180))}const a=new Audio(URL.createObjectURL(await r.blob()));currentAudio=a;a.onended=()=>{speakingNow=false;if(pausedSpeech){setTimeout(resumeSpeaking,700)}else{setState(inCall?'listening':'');if(inCall)listen(true)}};await a.play();return}catch(e){add('ElevenLabs failed: '+e.message+' — check: 1) API key correct 2) Voice ID from YOUR voices 3) Text-to-Speech permission ON for key 4) credits left. Browser voice used.')}}
+ const u=new SpeechSynthesisUtterance(text);u.rate=.94;u.onend=()=>{speakingNow=false;if(pausedSpeech){setTimeout(resumeSpeaking,700)}else{setState(inCall?'listening':'');if(inCall)listen(true)}};speechSynthesis.cancel();speechSynthesis.speak(u);
 }
 async function loadVoices(){
  const key=document.getElementById('elkey').value.trim();const msg=document.getElementById('voiceMsg');
@@ -110,7 +110,8 @@ function listen(callMode){
  if(recog){try{recog.stop()}catch(e){}}
  setState('listening');const r=new SR();recog=r;r.lang='hi-IN';r.interimResults=true;r.continuous=false;
  r.onresult=e=>{const t=e.results[0][0].transcript;
-   if(speakingNow)stopSpeaking(); // BARGE-IN: Hassan bola, Jarvis ruk gaya
+   if(speakingNow)pauseSpeaking(); // BARGE-IN pause, wahi se resume hoga
+   clearTimeout(resumeTimer);resumeTimer=setTimeout(()=>{if(inCall&&pausedSpeech)resumeSpeaking()},3500);
    if(e.results[0].isFinal){setState('');send(t)}};
  r.onerror=()=>{if(inCall&&!speakingNow)setTimeout(()=>listen(true),600)};
  r.onend=()=>{if(inCall&&!speakingNow)setTimeout(()=>listen(true),400)};

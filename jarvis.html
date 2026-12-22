@@ -128,7 +128,7 @@ async function play(){
     if(!job.audio){
       job.loading=true;status('Preparing voice');
       try{job.audio=new Audio(URL.createObjectURL(await tts(job.text)));job.audio.onended=()=>done(job)}
-      catch(e){showError(e.message);bubble('j',e.message+'\nUsing the browser voice instead.');job.browser=true}
+      catch(e){if(!window._quotaShown){window._quotaShown=1;bubble('j','ElevenLabs credits khatam ho gaye hain (0 credits). Browser voice use kar raha hoon. Naya ElevenLabs account/key banao ya credits reset ka wait karo.')}job.browser=true}
       job.loading=false;return play();
     }
     job.active=true;job.audio.playbackRate=+cfg.rate;status('Speaking');mood(true);

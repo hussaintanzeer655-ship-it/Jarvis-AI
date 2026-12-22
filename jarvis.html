@@ -57,15 +57,12 @@ function doneSpeak(){document.body.classList.remove('speaking');$('status').text
 function pauseSpeak(){if(audio&&!audio.paused){audio.pause();paused=true}if(speechSynthesis.speaking){speechSynthesis.pause();paused=true}document.body.classList.remove('speaking')}
 function resumeSpeak(){if(paused){paused=false;if(audio)audio.play();speechSynthesis.resume();document.body.classList.add('speaking')}}
 function testVoice(){saveSettings();speak('Hello Hassan, I am Jarvis. Main theek hoon, aap kaise ho?')}
-async function brain(q){const k=$('geminiKey').value.trim();if(!k)return null;try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+$('geminiModel').value+':generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'You are Jarvis, warm robotic AI for Hassan. Reply short in same language English/Hindi/Urdu. User: '+q}]}]})});const j=await r.json();return j.candidates?.[0]?.content?.parts?.[0]?.text||('Gemini error: '+JSON.stringify(j).slice(0,300))}catch(e){return 'Gemini error: '+e.message}}
-async function handle(q){add(q,true);const s=q.toLowerCase();
- if(s.includes('open youtube'))return openSite('youtube.com'),reply('Opening YouTube.');
- if(s.startsWith('open '))return openSite(s.slice(5).trim()),reply('Opening '+s.slice(5));
- if(s.startsWith('search '))return bSearch(s.slice(7)),reply('Searching '+s.slice(7));
- if(s.includes('scroll'))return cloud('/scroll',{dy:600}),reply('Scrolling.');
- if(s.includes('kaise ho')||s.includes('how are you'))return reply('Main bilkul theek hoon Hassan. Aap kaise ho? Kya kaam karna hai aaj?');
- if(s.includes('time'))return reply('Time is '+new Date().toLocaleTimeString());
- const a=await brain(q);reply(a||'Samajh gaya Hassan. Gemini key Settings me dalo to main smart jawab dunga. Abhi open/search/call commands chalenge.')}
+async function brain(q){const k=$('geminiKey').value.trim();if(!k)return null;
+ const models=[...new Set([$('geminiModel').value,'gemini-2.5-flash','gemini-2.0-flash','gemini-1.5-flash','gemini-2.5-flash-lite'])];
+ for(const model of models){try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'You are Jarvis, warm robotic AI for Hassan. Reply short in same language English/Hindi/Urdu. User: '+q}]}]})});const j=await r.json();
+  if(r.ok&&j.candidates?.[0]){if(model!==$('geminiModel').value)add('Model busy tha, auto dusra model use kiya: '+model);return j.candidates[0].content.parts[0].text}
+  if(r.status===429||r.status===503)continue;return 'Gemini error: '+JSON.stringify(j).slice(0,300)}catch(e){continue}}
+ return 'Saare models busy hain bhai, 1 minute baad phir try karo.'}
 function reply(t){add(t);speak(t)}
 function send(){const q=$('inp').value.trim();if(q){$('inp').value='';handle(q)}}
 function listenOnce(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return add('Mic needs Chrome.');rec=new SR();rec.lang='hi-IN';rec.interimResults=true;document.body.classList.add('listening');

@@ -87,7 +87,7 @@ body{background:radial-gradient(circle at 50% 46%,#03182b,#000 55%)}
 <label for="gkey">Google AI Studio (Gemini) API key · <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--c)">get key</a></label><input id="gkey" type="password" autocomplete="off">
 <label for="model">Gemini model (switches by itself if one is busy)</label><select id="model"></select><div class="row"><button data-a="models">Load every model for my key</button></div>
 <div class="row"><button data-a="gtest">Test Gemini key</button></div><label for="ekey">ElevenLabs API key · <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener" style="color:var(--c)">get key</a></label><input id="ekey" type="password" autocomplete="off">
-<input id="voice" type="hidden">
+<label for="voice">ElevenLabs Voice ID (paste your voice ID)</label><input id="voice" placeholder="Paste Voice ID here">
 <label for="city">Your city (for weather)</label><input id="city"><label for="rate">Speaking speed</label><select id="rate"><option value="0.9">Slow</option><option value="1">Normal</option><option value="1.15">Fast</option></select><label for="list">Jarvis voice (loads when you paste the key)</label><select id="list"><option value="">Load voices first</option></select>
 <div class="row"><button data-a="voices">Load My ElevenLabs Voices</button><button data-a="test">Test voice</button><button class="pri" data-a="save">Save</button></div>
 <div id="err" role="alert"></div>

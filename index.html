@@ -26,7 +26,7 @@ label{display:block;margin:12px 0 5px;color:#8be9ff;font-weight:700}.panel input
 <div class="panel side"><h3>SYSTEM</h3><p id="clock"></p><p>Status: <b id="status">Ready</b></p><p>Core: Online</p><p>Voice: ElevenLabs / Browser</p><p>Brain: Gemini</p><p>Browser: Cloud server + panel</p><hr><p>Say: “Jarvis hi, kaise ho?”</p><p>“Open YouTube” • “Search cats” • “Scroll down”</p></div>
 <div class="center"><h1>J.A.R.V.I.S</h1><div>Welcome, Hassan</div><div class="core"><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><div class="inner"></div></div><div id="wave">▂▅▇▅▂▅▇▅▂</div></div>
 <div class="panel"><h3>Conversation</h3><div class="chat" id="chat"></div>
-<div id="settings" style="display:none"><h3>Settings</h3>
+<div id="settings" style="display:block;border:2px solid #00d4ff;border-radius:16px;padding:12px;margin-top:12px;background:#002a44"><h3>Settings</h3>
 <label>Gemini API Key (brain)</label><input id="geminiKey" type="password" placeholder="Paste Gemini key">
 <label>ElevenLabs API Key (voice)</label><input id="elevenKey" type="password" placeholder="sk_...">
 <label>Voice</label><select id="voiceSel"><option value="">First paste key, then Load My Voices</option></select>
@@ -42,7 +42,7 @@ setInterval(()=>$('clock').textContent=new Date().toLocaleString(),1000);
 function add(t,me){const d=document.createElement('div');d.className='msg'+(me?' me':'');d.textContent=t;$('chat').appendChild(d);$('chat').scrollTop=1e9}
 add("Hi Hassan! I'm Jarvis. Say 'Jarvis hi, kaise ho?' or start a live call. Add Gemini + ElevenLabs keys in Settings.");
 function saveSettings(){for(const k of['geminiKey','elevenKey','cloudUrl'])localStorage.setItem(k,$(k).value.trim());localStorage.setItem('voiceId',$('voiceSel').value);add('Settings saved in this browser only.')}
-function toggleSettings(){$('settings').style.display=$('settings').style.display=='none'?'block':'none'}
+function toggleSettings(){$('settings').style.display=$('settings').style.display=='none'?'block':'none';$('settings').scrollIntoView()}
 function clearChat(){$('chat').innerHTML=''}
 async function loadVoices(){const k=$('elevenKey').value.trim();if(!k)return add('Paste ElevenLabs key first.');try{const r=await fetch('https://api.elevenlabs.io/v1/voices',{headers:{'xi-api-key':k}});const j=await r.json();if(!r.ok)throw new Error(j.detail?.message||JSON.stringify(j));$('voiceSel').innerHTML=j.voices.map(v=>`<option value="${v.voice_id}">${v.name}</option>`).join('');add('Voices loaded. Choose one, Save Settings, Test Voice.')}catch(e){add('ElevenLabs error: '+e.message)}}
 async function speak(t){lastText=t;document.body.classList.add('speaking');$('status').textContent='Speaking';

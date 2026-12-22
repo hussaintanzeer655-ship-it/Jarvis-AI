@@ -16,7 +16,7 @@ input{flex:1;border:0;outline:0;font-size:17px;padding:10px;background:transpare
 button{border:0;border-radius:99px;padding:11px 17px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff}
 button.light{background:#ffffff16;color:#fff}
 .panel{width:340px;background:#0d1326d9;border-left:1px solid #ffffff18;padding:24px;overflow:auto;backdrop-filter:blur(16px)}
-.cat{width:170px;height:170px;margin:8px auto;position:relative;animation:float 3s ease-in-out infinite}
+.cat{width:190px;height:190px;margin:8px auto;position:relative;animation:float 3s ease-in-out infinite;transform-style:preserve-3d;filter:drop-shadow(0 30px 28px #000a)} .panel,.call{perspective:900px} .face{transform:translateZ(38px)} .ear{transform:translateZ(12px)}
 @keyframes float{50%{transform:translateY(-8px)}}
 .ear{position:absolute;top:8px;width:52px;height:62px;background:#f59e0b;clip-path:polygon(50% 0,100% 100%,0 100%)}
 .ear.l{left:22px;transform:rotate(-18deg)}.ear.r{right:22px;transform:rotate(18deg)}
@@ -51,6 +51,9 @@ button.light{background:#ffffff16;color:#fff}
 <label class="small">API Key</label><input id="elkey" type="password" placeholder="sk_...">
 <label class="small">Voice ID</label><input id="elvoice">
 <button onclick="saveKeys()" style="width:100%">Save Voice</button>
+<button class="light" onclick="loadVoices()" style="width:100%;margin-top:8px">Load My ElevenLabs Voices</button>
+<select id="voicelist" style="width:100%;padding:12px;border-radius:13px;margin-top:8px;background:#111827;color:#fff" onchange="pickVoice()"><option>First paste API key, then Load My Voices</option></select>
+<p class="small" id="voiceMsg"></p>
 <button class="light" onclick="speak('Hello Hassan, I am Jarvis. I am ready.')" style="width:100%;margin-top:8px">Test Voice</button>
 <h3>Jarvis Can</h3><p class="small">🐱 Cat face on your screen, blinks & talks<br>📞 Live voice call<br>🎤 Listen to you<br>🌐 Open/search YouTube, Google, PlayCanvas, Claude, GitHub<br>🧩 With extension: scroll, click, close/reload tabs</p>
 </aside>
@@ -71,9 +74,23 @@ greet();
 function saveKeys(){localStorage.setItem('jarvis_el_key',document.getElementById('elkey').value.trim());localStorage.setItem('jarvis_el_voice',document.getElementById('elvoice').value.trim()||'21m00Tcm4TlvDq8ikWAM');add('Saved in your browser only. Press Test Voice.')}
 async function speak(text){setState('speaking');
  const key=localStorage.getItem('jarvis_el_key'),voice=localStorage.getItem('jarvis_el_voice')||'21m00Tcm4TlvDq8ikWAM';
- if(key){try{const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+voice,{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json'},body:JSON.stringify({text,model_id:'eleven_multilingual_v2',voice_settings:{stability:.45,similarity_boost:.8}})});if(!r.ok)throw new Error(r.status);const a=new Audio(URL.createObjectURL(await r.blob()));a.onended=()=>setState('');await a.play();return}catch(e){add('ElevenLabs failed. Browser voice used.')}}
+ if(key){try{const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+voice,{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json'},body:JSON.stringify({text,model_id:'eleven_multilingual_v2',voice_settings:{stability:.45,similarity_boost:.8}})});if(!r.ok){const t=await r.text();throw new Error(r.status+' '+t.slice(0,180))}const a=new Audio(URL.createObjectURL(await r.blob()));a.onended=()=>setState('');await a.play();return}catch(e){add('ElevenLabs failed: '+e.message+' — check: 1) API key correct 2) Voice ID from YOUR voices 3) Text-to-Speech permission ON for key 4) credits left. Browser voice used.')}}
  const u=new SpeechSynthesisUtterance(text);u.rate=.94;u.onend=()=>setState('');speechSynthesis.cancel();speechSynthesis.speak(u);
 }
+async function loadVoices(){
+ const key=document.getElementById('elkey').value.trim();const msg=document.getElementById('voiceMsg');
+ if(!key){msg.textContent='Paste API key first.';return}
+ msg.textContent='Loading your voices…';
+ try{const r=await fetch('https://api.elevenlabs.io/v1/voices',{headers:{'xi-api-key':key}});
+  if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,180));
+  const data=await r.json();const sel=document.getElementById('voicelist');sel.innerHTML='';
+  (data.voices||[]).forEach(v=>{const o=document.createElement('option');o.value=v.voice_id;o.textContent=v.name+' — '+v.voice_id;sel.appendChild(o)});
+  if(sel.options.length){document.getElementById('elvoice').value=sel.value;saveKeys();msg.textContent='Voice chosen: '+sel.options[sel.selectedIndex].textContent+'. Now press Test Voice.'}
+  else msg.textContent='No voices in account. Add a voice in ElevenLabs Voices page first.';
+ }catch(e){msg.textContent='Load failed: '+e.message}
+}
+function pickVoice(){document.getElementById('elvoice').value=document.getElementById('voicelist').value;saveKeys()}
+document.addEventListener('mousemove',e=>{document.querySelectorAll('.cat').forEach(c=>{const x=(e.clientX/innerWidth-.5)*24,y=(e.clientY/innerHeight-.5)*-18;c.style.transform=`rotateY(${x}deg) rotateX(${y}deg)`})});
 function brain(raw){const q=raw.toLowerCase();const open=(u,l)=>{window.open(u,'_blank');return 'Opening '+l+' now.'};
  if(q.includes('youtube'))return open('https://www.youtube.com/results?search_query='+encodeURIComponent(q.replace(/.*youtube( and search| search)?/,'').trim()||'funny cats'),'YouTube');
  if(q.includes('playcanvas')||q.includes('playcanva'))return open('https://playcanvas.com/editor','PlayCanvas');

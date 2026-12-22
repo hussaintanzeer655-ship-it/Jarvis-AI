@@ -14,7 +14,7 @@ h1{letter-spacing:8px;margin:4px;color:#bffcff;text-shadow:0 0 24px #00d4ff}
 .inner{position:absolute;inset:34%;border-radius:50%;background:radial-gradient(circle,#fff,#7df3ff 35%,#0099ff 65%,transparent 72%);box-shadow:0 0 70px #00d4ff;animation:pulse 2.2s ease-in-out infinite}
 body.speaking .inner{animation:pulse .55s ease-in-out infinite}body.listening .inner{box-shadow:0 0 100px #00ffcc}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes spinr{to{transform:rotate(-360deg)}}@keyframes pulse{50%{transform:scale(1.12)}}
-.chat{height:calc(100vh - 210px);overflow:auto}.msg{background:#002033aa;border:1px solid #00d4ff44;border-radius:16px;padding:12px;margin:10px 0;line-height:1.6}.me{background:#005a80;margin-left:24px}
+.chat{height:180px;overflow:auto}.msg{background:#002033aa;border:1px solid #00d4ff44;border-radius:16px;padding:12px;margin:10px 0;line-height:1.6}.me{background:#005a80;margin-left:24px}
 .bar{display:flex;gap:8px;padding:14px;max-width:1000px;margin:auto}input,select{flex:1;background:#001a2b;color:#fff;border:1px solid #00d4ff66;border-radius:99px;padding:13px 16px;outline:0}
 label{display:block;margin:12px 0 5px;color:#8be9ff;font-weight:700}.panel input,.panel select{width:100%;border-radius:12px}
 #browserPanel{position:fixed;inset:70px 18px 18px;background:#010b14f2;border:1px solid #00d4ff;border-radius:20px;z-index:5;display:none;flex-direction:column;overflow:hidden}
@@ -25,14 +25,14 @@ label{display:block;margin:12px 0 5px;color:#8be9ff;font-weight:700}.panel input
 <div class="layout">
 <div class="panel side"><h3>SYSTEM</h3><p id="clock"></p><p>Status: <b id="status">Ready</b></p><p>Core: Online</p><p>Voice: ElevenLabs / Browser</p><p>Brain: Gemini</p><p>Browser: Cloud server + panel</p><hr><p>Say: “Jarvis hi, kaise ho?”</p><p>“Open YouTube” • “Search cats” • “Scroll down”</p></div>
 <div class="center"><h1>J.A.R.V.I.S</h1><div>Welcome, Hassan</div><div class="core"><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><div class="inner"></div></div><div id="wave">▂▅▇▅▂▅▇▅▂</div></div>
-<div class="panel"><h3>Conversation</h3><div class="chat" id="chat"></div>
-<div id="settings" style="display:block;border:2px solid #00d4ff;border-radius:16px;padding:12px;margin-top:12px;background:#002a44"><h3>Settings</h3>
+<div class="panel"><div id="settings" style="display:block;border:2px solid #00d4ff;border-radius:16px;padding:12px;margin-top:12px;background:#002a44"><h3>Settings</h3>
 <label>Gemini API Key (brain)</label><input id="geminiKey" type="password" placeholder="Paste Gemini key">
 <label>ElevenLabs API Key (voice)</label><input id="elevenKey" type="password" placeholder="sk_...">
 <label>Voice</label><select id="voiceSel"><option value="">First paste key, then Load My Voices</option></select>
 <button onclick="loadVoices()">Load My ElevenLabs Voices</button> <button onclick="testVoice()">Test Voice</button>
 <label>Cloud Browser Server URL</label><input id="cloudUrl" placeholder="https://your-server.onrender.com">
-<button onclick="saveSettings()">Save Settings</button><p>Keys saved only in this browser, never in GitHub.</p></div></div></div>
+<button onclick="saveSettings()">Save Settings</button><p>Keys saved only in this browser, never in GitHub.</p></div><h3>Conversation</h3><div class="chat" id="chat"></div>
+</div></div>
 <div class="bar"><button onclick="listenOnce()">🎤 Speak</button><input id="inp" placeholder="Command me in English, हिन्दी or اردو" onkeydown="if(event.key=='Enter')send()"><button onclick="send()">Send</button></div>
 <div id="browserPanel"><div class="bbar"><button onclick="bBack()">←</button><button onclick="bReload()">↻</button><input id="bUrl" placeholder="Search or type website"><button onclick="bGo()">Go</button><button onclick="toggleBrowser()">✕ Close</button></div><div id="shot"><p>Jarvis Browser — set Cloud Browser Server in Settings for real cloud Chromium. Without server, sites open in panel/new tab.</p></div></div>
 <script>
